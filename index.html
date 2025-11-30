@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Voluntad Primigenia</title>
+    
+    <link rel="icon" type="image/png" href="icon.png">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,400&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- ESTILOS GENERALES --- */
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #050505; 
+            overflow: hidden; 
+            font-family: 'Cormorant Garamond', serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Ocultar scrollbar del body */
+        body::-webkit-scrollbar { display: none; }
+
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* --- LA IMAGEN --- */
+        .artwork {
+            max-width: 85%;
+            max-height: 85vh;
+            border: 1px solid #222; 
+            box-shadow: 0 0 60px rgba(0,0,0,1);
+            transition: all 1.2s cubic-bezier(0.4, 0, 0.2, 1);
+            z-index: 10;
+            cursor: pointer;
+            /* Animación de respiración sutil */
+            animation: breathe 8s infinite ease-in-out;
+        }
+
+        @keyframes breathe {
+            0%, 100% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.005); opacity: 0.96; }
+        }
+
+        /* --- CAPA DE TEXTO (CONTENEDOR) --- */
+        .text-layer {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -40%);
+            width: 85%;
+            max-width: 750px;
+            max-height: 90vh;
+            overflow-y: auto; /* Permite scroll funcional */
+            color: #E0E0E0; 
+            opacity: 0;
+            pointer-events: none;
+            z-index: 5; 
+            transition: all 1s ease-in-out;
+
+            /* OCULTAR SCROLLBAR VISUALMENTE */
+            scrollbar-width: none; /* Firefox */
+            -ms-overflow-style: none;  /* IE and Edge */
+        }
+        
+        /* Ocultar scrollbar para Chrome, Safari y Opera */
+        .text-layer::-webkit-scrollbar { 
+            display: none; 
+        }
+
+        /* --- BLOQUES DE CONTENIDO --- */
+        .content-block {
+            padding: 20px 30px 60px 30px;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.9);
+            display: none; 
+            opacity: 0;
+            transition: opacity 0.8s ease;
+        }
+        
+        .content-block.active-text {
+            display: block;
+            opacity: 1;
+        }
+
+        /* --- ESTILOS DEL POEMA --- */
+        .poem-text {
+            font-size: 1.35rem;
+            line-height: 1.8;
+            letter-spacing: 0.02em;
+            text-align: center;
+        }
+
+        .poem-text p { margin-bottom: 2rem; }
+
+        /* --- ESTILOS DE LA INTERPRETACIÓN --- */
+        .interpretation-text {
+            font-size: 1.1rem;
+            line-height: 1.8;
+            color: #dcdcdc;
+            text-align: justify;
+            margin: 0 auto;
+        }
+
+        .main-title {
+            text-align: center;
+            font-size: 1.6rem;
+            font-weight: 300;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            margin-bottom: 3rem;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            padding-bottom: 1.5rem;
+        }
+
+        .section-box {
+            margin-bottom: 3.5rem;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #fff;
+            margin-bottom: 1rem;
+            letter-spacing: 0.05em;
+            border-left: 2px solid rgba(255,255,255,0.3);
+            padding-left: 15px;
+        }
+
+        .poem-quote {
+            font-family: 'Cormorant Garamond', serif;
+            font-style: italic;
+            color: #888;
+            margin-bottom: 1rem;
+            font-size: 1rem;
+            padding-left: 17px; 
+        }
+
+        /* --- AUTORES Y BOTONES --- */
+        .authors {
+            margin-top: 4rem;
+            border-top: 1px solid rgba(255, 255, 255, 0.2);
+            padding-top: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 1rem;
+            font-weight: 300;
+            color: #b0b0b0;
+            text-align: center;
+            letter-spacing: 0.05em;
+        }
+
+        .btn-container {
+            text-align: center;
+            margin-top: 3rem;
+        }
+
+        .action-btn {
+            background: none;
+            border: 1px solid rgba(255,255,255,0.25);
+            color: #999;
+            padding: 10px 24px;
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            display: inline-block;
+        }
+
+        .action-btn:hover {
+            border-color: #fff;
+            color: #fff;
+            background: rgba(255,255,255,0.02);
+        }
+
+        /* --- ESTADOS DE LA PÁGINA --- */
+        
+        /* MODO LECTURA: Imagen desenfocada, Texto visible */
+        body.reading-mode .artwork {
+            transform: scale(1.08);
+            filter: blur(10px) brightness(0.2) grayscale(100%);
+            opacity: 0.3;
+            animation: none;
+            pointer-events: auto; 
+        }
+
+        body.reading-mode .text-layer {
+            opacity: 1;
+            transform: translate(-50%, -50%);
+            pointer-events: auto;
+            z-index: 20; 
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .artwork { max-width: 90%; }
+            .poem-text { font-size: 1.15rem; }
+            .interpretation-text { text-align: left; font-size: 1rem; }
+            .content-block { padding: 10px 15px 40px 15px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <img src="imagen.jpg" alt="Litografía Escheriana" class="artwork" id="artImage">
+
+        <div class="text-layer" id="textLayer">
+            
+            <div class="content-block active-text" id="poemBlock">
+                <div class="poem-text">
+                    <p>La armoniosa obra de una gran voluntad primigenia,<br>
+                    todopoderosa, geométricamente indescifrable, quimérica a ojos de quien,<br>
+                    enraizado, apoya sus plantas en la tierra y adjudica existencia al vapor de la nube.</p>
+
+                    <p>Entidad omnipresente, fundamental, que hace exaltar<br>
+                    las cuerdas a manos de un lúcido barroco artista; tiritar al amante anhelante<br>
+                    de una ferviente sustancia callada en la savia que brota de los labios de Isabel,<br>
+                    inundar el rostro de la madre arrodillada por los azotes desgarradores a su hijo.</p>
+
+                    <p>¿En qué nudo entra la puntada de la abuela Lucy?<br>
+                    ¿Fue ella quien descubrió la manta del cálido abrazo etéreo?<br>
+                    Pulcra es la ofrenda atávica de aquellas hilanderas ubicuas, ancestrales.</p>
+
+                    <p>Un caprice virtuoso suena en el núcleo de Mercurio,<br>
+                    el mismo violín irrumpe en la valina, cimiento de un granado levógiro,<br>
+                    insumiso reflejo probabilístico, impulso quiral hacia el peregrinaje<br>
+                    de lo raquítico y oscilante de las criaturas.</p>
+
+                    <p>Derviches giróvagos atesoran bajo el Sikke el Trono de Salomón,<br>
+                    la raíz respiratoria de un tronco desplazable, danzas sostenidas, germinantes;<br>
+                    tres ramas de huizache que engalanan suelos desérticos<br>
+                    donde incuban zorros, hongos y leones.</p>
+
+                    <p>Meteoros cristalizados, hombres de roca enmarañada,<br>
+                    cautivos del impasible equilibrio, carne enrabietada negando entropía,<br>
+                    tropas avasalladoras en la guerra contra el medio; muestras de alma,<br>
+                    testimonio de voluntad, desbordada la cintura por batutas de ritmo fugaz<br>
+                    con el mango grabado por la muerte.</p>
+
+                    <p>El instante oscuro entre parpadeos basta para un microcosmos vasto,<br>
+                    el tiempo cabal para engendrar ideas y erosión;<br>
+                    flujo mismo que vuelve la poesía crónica de agonía,<br>
+                    relato de la frágil vida hacia el catabolismo concluyente.</p>
+                </div>
+
+                <div class="authors">
+                    <span>Antonio de Jesús Pérez Rodríguez</span>
+                    <span>Jesús Manuel Magdaleno Ayala</span>
+                </div>
+
+                <div class="btn-container">
+                    <button class="action-btn" id="toInterpretationBtn">Profundizar</button>
+                </div>
+            </div>
+
+            <div class="content-block" id="interpretationBlock">
+                <div class="interpretation-text">
+                    
+                    <h1 class="main-title">Interpretación Bioquímica y Filosófica</h1>
+                    
+                    <div class="section-box">
+                        <div class="section-title">I. La Limitación de la Percepción</div>
+                        <div class="poem-quote">"La armoniosa obra de una gran voluntad primigenia..."</div>
+                        <p>Este inicio establece la dicotomía fundamental entre la realidad absoluta y la experiencia humana. Se postula la existencia de una arquitectura universal —una voluntad primigenia— cuyas leyes y geometría verdadera operan de manera perfecta, pero permanecen invisibles ("indescifrables") para nosotros. El ser humano percibe las interacciones de esta fuerza, pero no la forma de la creación original.</p>
+                        <p>Esta incapacidad de comprensión nace de nuestra condición finita: el sujeto está "enraizado", una metáfora de nuestra limitación espacial como especie que camina, confinada al desplazamiento en la superficie de su planeta. Para compensar esta limitación y tratar de asir lo incomprensible, el hombre recurre al lenguaje y la conceptualización. La imagen de "adjudicar existencia al vapor de la nube" ilustra cómo fragmentamos la realidad: otorgamos identidad, nombre y límites ("nube") a lo que es simplemente una estructura transitoria de vapor. Personificamos y etiquetamos fenómenos que, en su esencia natural y averbal, carecen de tales distinciones, imponiendo nuestra lógica humana sobre una estructura cósmica muda.</p>
+                    </div>
+
+                    <div class="section-box">
+                        <div class="section-title">II. La Unicidad de la Materia y el Sentimiento</div>
+                        <div class="poem-quote">"Entidad omnipresente, fundamental, que hace exaltar las cuerdas..."</div>
+                        <p>En esta estrofa, el poema desmantela la aparente separación entre lo físico y lo emocional. La "Entidad omnipresente" se revela como el hilo conductor que atraviesa todas las escalas de la realidad, desde lo micro hasta lo macro. No hay distinción en la ejecución de sus leyes: la misma geometría invisible que rige las ondas sonoras y la tensión mecánica en las cuerdas de un instrumento barroco es la que orquesta la complejidad de la experiencia humana.</p>
+                        <p>Lo que percibimos como fenómenos subjetivos —el deseo, la atracción química (metaforizada como "sustancia" y "savia"), las conexiones neuronales del placer o el sufrimiento desgarrador de la madre— no son eventos aislados ni etéreos. Son manifestaciones tangibles de esa misma voluntad única. Ya sea el movimiento inerte de un planeta o el estremecimiento de un amante, todo responde a una explicación unificada; cada suspiro y cada vibración son, en última instancia, el cumplimiento riguroso de la geometría de esta entidad fundamental.</p>
+                    </div>
+
+                    <div class="section-box">
+                        <div class="section-title">III. El Despertar de la Consciencia y la Herencia Geométrica</div>
+                        <div class="poem-quote">"¿En qué nudo entra la puntada de la abuela Lucy?..."</div>
+                        <p>Aquí el poema retrocede hacia el origen del cuestionamiento humano, personificado en "Lucy", la Australopithecus, quien representa el umbral evolutivo. La pregunta sobre el "nudo" y la "puntada" indaga en el momento exacto en que la consciencia se entrelazó con la materia biológica. Se cuestiona si fue en ese amanecer homínido donde se "descubrió la manta", metáfora del primer paso hacia la abstracción: el momento en que el ser dejó de limitarse a la experiencia vivencial y sensorial para comenzar a intuir una realidad más allá de lo visible. Es el germen de la indagación que, milenios después, se convertiría en la ciencia objetiva.</p>
+                        <p>Esta capacidad de cuestionar no es fortuita, sino una "ofrenda atávica". Se sugiere que ciertas estructuras cognitivas y biológicas, que parecieran extintas o latentes, resurgen como una herencia limpia y precisa. Finalmente, las "hilanderas ubicuas" simbolizan las fuerzas o leyes fundamentales que tejieron la realidad; la capacidad del ser humano para decodificar el cosmos proviene de la misma geometría del universo. El universo, en su diseño, permite y contiene la estructura necesaria para ser cuestionado por sus propias criaturas.</p>
+                    </div>
+
+                    <div class="section-box">
+                        <div class="section-title">IV. La Escala Universal y la Selección Quiral</div>
+                        <div class="poem-quote">"Un caprice virtuoso suena en el núcleo de Mercurio..."</div>
+                        <p>Esta estrofa ilustra la invarianza de las leyes universales a través de las escalas. La misma "música" o geometría que organiza la materia inerte masiva (el núcleo de Mercurio) rige la estructura molecular microscópica. Se introduce aquí un elemento clave de la bioquímica: la valina, un aminoácido esencial, que sirve como ejemplo de la base estructural de la vida.</p>
+                        <p>El término "granado levógiro" hace referencia a la propiedad específica de los aminoácidos en los seres vivos terrestres. Aunque químicamente existen dos formas enantiómeras (imágenes especulares: levógira y dextrógira), la biología seleccionó exclusivamente la forma L (levógira) para construir sus proteínas. El poema describe esta selección como un "insumiso reflejo probabilístico": no hubo una necesidad intrínseca que hiciera a la forma L superior a la D desde el inicio; fue un evento fortuito, una moneda al aire en el origen de la vida que determinó la quiralidad de nuestra existencia. Finalmente, el "peregrinaje de lo raquítico y oscilante" contrasta la estabilidad eterna de la materia inorgánica (planetas, rocas) con la fragilidad intrínseca de la vida biológica.</p>
+                    </div>
+
+                    <div class="section-box">
+                        <div class="section-title">V. La Danza Molecular y la Moneda Energética</div>
+                        <div class="poem-quote">"Derviches giróvagos atesoran bajo el Sikke el Trono de Salomón..."</div>
+                        <p>Esta sección traduce la bioenergética celular a un lenguaje místico. Los "derviches giróvagos" representan a la ATP sintasa, una enzima compleja que actúa literalmente como un motor rotatorio nanoscópico incrustado en la membrana mitocondrial. Al igual que la danza sagrada busca la conexión divina, el giro de esta proteína es el paso final de la "raíz respiratoria" (la cadena de transporte de electrones y la fosforilación oxidativa), el proceso fundamental que sustenta la vida aeróbica.</p>
+                        <p>La referencia a las "tres ramas de huizache" es estequiométricamente precisa: alude a la síntesis de ATP (Adenosín Trifosfato). Por cada rotación completa (360°) del anillo de la enzima impulsada por el gradiente de protones, se liberan aproximadamente tres moléculas de ATP al medio. Estas moléculas son la "germinación" que transforma el "suelo desértico" —la materia inerte y termodinámicamente pasiva— en sistemas vivos y dinámicos. Finalmente, la mención de "zorros, hongos y leones" subraya la universalidad bioquímica; este mecanismo rotatorio alimenta la existencia de casi todos los eucariotas, unificando la vida bajo un mismo principio energético.</p>
+                    </div>
+
+                    <div class="section-box">
+                        <div class="section-title">VI. La Batalla Termodinámica y la Catálisis Enzimática</div>
+                        <div class="poem-quote">"Meteoros cristalizados, hombres de roca enmarañada..."</div>
+                        <p>En esta estrofa, el ser humano es definido como una "roca enmarañada": materia compleja y altamente organizada que se rebela contra las leyes fundamentales de la física. Somos esclavos de la termodinámica, luchando perpetuamente contra el "impasible equilibrio" (la muerte térmica o desorden total). La vida se presenta aquí como una "carne enrabietada" que niega la entropía; mientras el universo tiende naturalmente al caos, el organismo invierte energía para mantener su orden interno (homeostasis). Las adaptaciones fisiológicas ante las patologías son el testimonio de esa feroz voluntad de vivir.</p>
+                        <p>Para librar esta batalla, el cuerpo utiliza herramientas precisas: las enzimas, descritas poéticamente como "batutas de ritmo fugaz". Al igual que un director de orquesta controla el tiempo, las enzimas son catalizadores biológicos que aceleran las reacciones químicas millones de veces, haciendo posible la vida en una escala de tiempo útil. Sin embargo, estas herramientas portan una paradoja fatal: tienen "el mango grabado por la muerte". Aunque aceleran la vida, son parte de una maquinaria finita. La lucha contra la termodinámica es una guerra que no se puede ganar indefinidamente; la misma cinética que nos impulsa, eventualmente, cesa.</p>
+                    </div>
+
+                    <div class="section-box">
+                        <div class="section-title">VII. La Paradoja del Tiempo y el Catabolismo Final</div>
+                        <div class="poem-quote">"El instante oscuro entre parpadeos basta para un microcosmos vasto..."</div>
+                        <p>El poema concluye reflexionando sobre la naturaleza destructiva del tiempo a nivel molecular. El "instante oscuro entre parpadeos" no es un vacío, sino un microcosmos de actividad frenética donde, en fracciones de segundo, la biología sufre el impacto del ambiente. Este tiempo breve es suficiente para que ocurra la "erosión" celular: el daño acumulativo por radicales libres (estrés oxidativo) y el acortamiento progresivo de los telómeros en cada división celular.</p>
+                        <p>Aquí radica la gran ironía bioquímica: el mismo tiempo metabólico que nos permite "engendrar ideas" (la consciencia y la vida) es el que nos consume. Por ello, toda actividad humana, incluso la poesía, se reinterpreta como una "crónica de agonía": un registro del desgaste de un sistema que lucha por mantener su integridad. Finalmente, el término "catabolismo concluyente" define la muerte desde una perspectiva química. El cuerpo, que luchó toda su existencia por mantener estructuras complejas mediante el anabolismo, cede ante la termodinámica. La "gran voluntad" reclama sus materiales, degradando la compleja maquinaria biológica a sus componentes más simples y estables.</p>
+                    </div>
+
+                    <div class="btn-container">
+                        <button class="action-btn" id="backToPoemBtn">← Regresar al Poema</button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        const artImage = document.getElementById('artImage');
+        const body = document.body;
+        
+        // Elementos de texto
+        const toInterpretationBtn = document.getElementById('toInterpretationBtn');
+        const backToPoemBtn = document.getElementById('backToPoemBtn');
+        const poemBlock = document.getElementById('poemBlock');
+        const interpretationBlock = document.getElementById('interpretationBlock');
+        const textLayer = document.getElementById('textLayer');
+
+        // 1. ABRIR / CERRAR (Clic en la imagen o fondo)
+        artImage.addEventListener('click', () => {
+            if (body.classList.contains('reading-mode')) {
+                closeAll();
+            } else {
+                body.classList.add('reading-mode');
+                resetViewToPoem();
+            }
+        });
+
+        // 2. NAVEGACIÓN INTERNA
+        
+        toInterpretationBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            // Scroll suave hacia arriba antes de cambiar
+            textLayer.scrollTo({ top: 0, behavior: 'smooth' });
+            
+            poemBlock.style.opacity = '0';
+            setTimeout(() => {
+                poemBlock.classList.remove('active-text');
+                interpretationBlock.classList.add('active-text');
+                setTimeout(() => {
+                    interpretationBlock.style.opacity = '1';
+                }, 50);
+            }, 500);
+        });
+
+        backToPoemBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            textLayer.scrollTo({ top: 0, behavior: 'smooth' });
+
+            interpretationBlock.style.opacity = '0';
+            setTimeout(() => {
+                interpretationBlock.classList.remove('active-text');
+                poemBlock.classList.add('active-text');
+                setTimeout(() => {
+                    poemBlock.style.opacity = '1';
+                }, 50);
+            }, 500);
+        });
+
+        // Funciones auxiliares
+        function closeAll() {
+            body.classList.remove('reading-mode');
+            setTimeout(() => {
+                resetViewToPoem(); // Resetear para la próxima vez
+            }, 500);
+        }
+
+        function resetViewToPoem() {
+            textLayer.scrollTop = 0; // Reset scroll
+            interpretationBlock.classList.remove('active-text');
+            interpretationBlock.style.opacity = '0';
+            poemBlock.classList.add('active-text');
+            poemBlock.style.opacity = '1';
+        }
+
+        // Detectar clics fuera del contenido para cerrar
+        document.addEventListener('click', (e) => {
+            if (body.classList.contains('reading-mode')) {
+                const isClickInsideText = e.target.closest('.text-layer');
+                const isClickOnImage = e.target.id === 'artImage';
+                
+                if (!isClickInsideText && !isClickOnImage) {
+                    closeAll();
+                }
+            }
+        });
+
+    </script>
+</body>
+</html>
